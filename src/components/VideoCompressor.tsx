@@ -1,13 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { toBlobURL, fetchFile } from '@ffmpeg/util';
-import { 
-  Upload, 
-  FileVideo, 
-  CheckCircle2, 
-  AlertCircle, 
-  Download, 
-  RefreshCw, 
+import {
+  Upload,
+  FileVideo,
+  CheckCircle2,
+  AlertCircle,
+  Download,
+  RefreshCw,
   Settings2,
   Zap,
   ShieldCheck,
@@ -48,12 +48,12 @@ export default function VideoCompressor() {
 
   const loadFFmpeg = async () => {
     if (isLoaded || loadingRef.current) return;
-    
+
     try {
       loadingRef.current = true;
       const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm';
       const ffmpegInstance = new FFmpeg();
-      
+
       ffmpegInstance.on('log', ({ message }) => {
         console.log(message);
       });
@@ -137,12 +137,18 @@ export default function VideoCompressor() {
       }
 
       await ffmpeg.exec([
-        '-i', inputName,
-        '-vcodec', 'libx264',
-        '-crf', crf,
-        '-preset', preset,
-        '-acodec', 'aac',
-        '-b:a', '128k',
+        '-i',
+        inputName,
+        '-vcodec',
+        'libx264',
+        '-crf',
+        '32',
+        '-preset',
+        'fast',
+        '-movflags',
+        '+faststart',
+        '-pix_fmt',
+        'yuv420p',
         outputName
       ]);
 
@@ -192,7 +198,7 @@ export default function VideoCompressor() {
     <div className="max-w-4xl mx-auto w-full px-4 py-12" id="compressor">
       <div className="bg-zinc-900/50 backdrop-blur-xl border border-zinc-800 rounded-3xl p-6 lg:p-10 shadow-2xl">
         {!fileInfo ? (
-          <div 
+          <div
             className="group relative cursor-pointer"
             onClick={() => fileInputRef.current?.click()}
             onDragOver={(e) => {
@@ -218,16 +224,16 @@ export default function VideoCompressor() {
                 <span className="px-3 py-1 bg-zinc-800 rounded-full">WEBM</span>
               </div>
             </div>
-            <input 
-              type="file" 
-              ref={fileInputRef} 
-              onChange={handleFileChange} 
-              accept="video/mp4,video/quicktime,video/webm" 
-              className="hidden" 
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              accept="video/mp4,video/quicktime,video/webm"
+              className="hidden"
             />
           </div>
         ) : (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="space-y-8"
@@ -263,7 +269,7 @@ export default function VideoCompressor() {
                       <span className="font-semibold text-white">Opções de Compactação</span>
                     </div>
                     <div className="space-y-4">
-                      <QualityOption 
+                      <QualityOption
                         id="high"
                         icon={<Zap className="w-5 h-5" />}
                         title="Alta Qualidade"
@@ -271,7 +277,7 @@ export default function VideoCompressor() {
                         active={quality === 'high'}
                         onClick={() => setQuality('high')}
                       />
-                      <QualityOption 
+                      <QualityOption
                         id="medium"
                         icon={<RefreshCw className="w-5 h-5" />}
                         title="Equilibrado (Recomendado)"
@@ -279,7 +285,7 @@ export default function VideoCompressor() {
                         active={quality === 'medium'}
                         onClick={() => setQuality('medium')}
                       />
-                      <QualityOption 
+                      <QualityOption
                         id="max"
                         icon={<Smartphone className="w-5 h-5" />}
                         title="Máxima Compressão"
@@ -288,14 +294,14 @@ export default function VideoCompressor() {
                         onClick={() => setQuality('max')}
                       />
                     </div>
-                    
-                    <button 
+
+                    <button
                       onClick={compressVideo}
                       disabled={isCompressing}
                       className={cn(
                         "w-full py-4 rounded-xl font-bold text-lg transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20",
-                        isCompressing 
-                          ? "bg-zinc-800 text-zinc-500 cursor-not-allowed" 
+                        isCompressing
+                          ? "bg-zinc-800 text-zinc-500 cursor-not-allowed"
                           : "bg-blue-600 hover:bg-blue-500 text-white active:scale-[0.98]"
                       )}
                     >
@@ -332,14 +338,14 @@ export default function VideoCompressor() {
                       </div>
                     </div>
                     <div className="flex gap-4">
-                      <a 
-                        href={result.url} 
+                      <a
+                        href={result.url}
                         download={`compactado_${fileInfo.name}`}
                         className="flex-1 bg-green-600 hover:bg-green-500 text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-green-500/20 active:scale-[0.98]"
                       >
                         <Download className="w-5 h-5" /> Baixar Vídeo
                       </a>
-                      <button 
+                      <button
                         onClick={reset}
                         className="bg-zinc-800 hover:bg-zinc-700 text-white p-4 rounded-xl transition-all active:scale-[0.98]"
                         title="Compactar outro"
@@ -359,7 +365,7 @@ export default function VideoCompressor() {
                   <span className="text-blue-500">{progress}%</span>
                 </div>
                 <div className="h-3 w-full bg-zinc-800 rounded-full overflow-hidden">
-                  <motion.div 
+                  <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${progress}%` }}
                     className="h-full bg-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.5)]"
@@ -389,21 +395,21 @@ export default function VideoCompressor() {
   );
 }
 
-function QualityOption({ id, icon, title, description, active, onClick }: { 
-  id: string; 
-  icon: React.ReactNode; 
-  title: string; 
-  description: string; 
-  active: boolean; 
-  onClick: () => void 
+function QualityOption({ id, icon, title, description, active, onClick }: {
+  id: string;
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  active: boolean;
+  onClick: () => void
 }) {
   return (
-    <button 
+    <button
       onClick={onClick}
       className={cn(
         "w-full flex items-start gap-4 p-4 rounded-xl border transition-all text-left group",
-        active 
-          ? "bg-blue-600/10 border-blue-500/50 shadow-[0_0_20px_rgba(59,130,246,0.1)]" 
+        active
+          ? "bg-blue-600/10 border-blue-500/50 shadow-[0_0_20px_rgba(59,130,246,0.1)]"
           : "bg-zinc-800/30 border-zinc-700 hover:border-zinc-500"
       )}
     >
